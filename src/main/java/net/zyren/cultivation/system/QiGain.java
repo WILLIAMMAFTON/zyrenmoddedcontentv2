@@ -72,13 +72,16 @@ public final class QiGain {
 		}
 		double toCultivated = cultivated;
 		double added = usable > 0 ? QiCoreStorage.addQi(player, usable) : 0;
+		double overflow = Math.max(0, usable - added);
+		double stored = overflow > 0 ? QiHearths.absorbOverflow(player, overflow) : 0; // Qi Network Hearth in range takes it first
+		overflow -= stored;
 		if (QiGainConfig.OVERFLOW_TO_CULTIVATED.get())
-			toCultivated += Math.max(0, usable - added);
+			toCultivated += overflow;
 		if (toCultivated > 0)
 			QiCultivation.addQiCultivated(player, toCultivated);
-		if (added > 0 || toCultivated > 0)
+		if (added > 0 || toCultivated > 0 || stored > 0)
 			message(player, (added > 0 ? "+" + fmt(added) + " Qi" : "") + (added > 0 && toCultivated > 0 ? "  " : "")
-					+ (toCultivated > 0 ? "+" + fmt(toCultivated) + " cultivated" : "") + " (" + label + ")");
+					+ (toCultivated > 0 ? "+" + fmt(toCultivated) + " cultivated" : "") + (stored > 0 ? "  +" + fmt(stored) + " to hearth" : "") + " (" + label + ")");
 	}
 
 	// ---- Qi-infused items ----

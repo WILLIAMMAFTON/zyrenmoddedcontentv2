@@ -57,6 +57,7 @@ public final class ServerStateReset {
 		net.zyren.cultivation.ability.kits.PureKitEvents.resetAll();
 		net.zyren.cultivation.ability.kits.DarkKitEvents.resetAll();
 		net.zyren.cultivation.ability.kits.LightKitEvents.resetAll();
+		QiHearths.resetAll();
 		net.zyren.cultivation.ability.core.ProjectileShields.resetAll();
 		net.zyren.cultivation.ability.kits.KitWorld.resetAll();
 		net.zyren.cultivation.ability.core.Visibility.resetAll();

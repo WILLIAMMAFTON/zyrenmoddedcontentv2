@@ -19,7 +19,7 @@ import net.zyren.cultivation.system.ActionResult;
  */
 @EventBusSubscriber(modid = "zyrenmoddedcontent_v2")
 public final class CultivationNetwork {
-	private static final String PROTOCOL_VERSION = "15"; // 15: concealed players (Dark Shadow name tags); 14: Space actions (anchor recall, Dimensional travel); 13: receptor mode switch
+	private static final String PROTOCOL_VERSION = "16"; // 16: Qi Network Hearth action + status; 15: concealed players (Dark Shadow name tags); 14: Space actions (anchor recall, Dimensional travel); 13: receptor mode switch
 
 	private CultivationNetwork() {
 	}
@@ -39,12 +39,14 @@ public final class CultivationNetwork {
 		r.playToServer(PickTargetRequest.TYPE, PickTargetRequest.STREAM_CODEC, PickTargetRequest::handle);
 		r.playToServer(SwitchModeRequest.TYPE, SwitchModeRequest.STREAM_CODEC, SwitchModeRequest::handle);
 		r.playToServer(SpaceActionRequest.TYPE, SpaceActionRequest.STREAM_CODEC, SpaceActionRequest::handle);
+		r.playToServer(HearthActionRequest.TYPE, HearthActionRequest.STREAM_CODEC, HearthActionRequest::handle);
 		// server -> client
 		r.playToClient(SwitchStatusMessage.TYPE, SwitchStatusMessage.STREAM_CODEC, SwitchStatusMessage::handle);
 		r.playToClient(FeedbackMessage.TYPE, FeedbackMessage.STREAM_CODEC, FeedbackMessage::handle);
 		r.playToClient(AbilityStateMessage.TYPE, AbilityStateMessage.STREAM_CODEC, AbilityStateMessage::handle);
 		r.playToClient(RevealAspectsMessage.TYPE, RevealAspectsMessage.STREAM_CODEC, RevealAspectsMessage::handle);
 		r.playToClient(ConcealedPlayersMessage.TYPE, ConcealedPlayersMessage.STREAM_CODEC, ConcealedPlayersMessage::handle);
+		r.playToClient(HearthStatusMessage.TYPE, HearthStatusMessage.STREAM_CODEC, HearthStatusMessage::handle);
 		r.playToClient(CorruptionStatusMessage.TYPE, CorruptionStatusMessage.STREAM_CODEC, CorruptionStatusMessage::handle);
 		r.playToClient(DeathChoiceMessage.TYPE, DeathChoiceMessage.STREAM_CODEC, DeathChoiceMessage::handle);
 		r.playToClient(SensedPlayersMessage.TYPE, SensedPlayersMessage.STREAM_CODEC, SensedPlayersMessage::handle);

@@ -98,5 +98,6 @@ public final class CultivationKeybinds {
 		ClientCorruptionState.reset();
 		ClientSensed.reset();
 		ClientConcealed.reset();
+		ClientHearth.reset();
 	}
 }
