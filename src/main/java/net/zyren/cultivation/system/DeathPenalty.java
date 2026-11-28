@@ -94,6 +94,12 @@ public final class DeathPenalty {
 			int min = CultivationConfig.PURE_LEVEL_ON_CORE_FORMATION.get();
 			int before = a.getPureLevel();
 			int after = Math.max(min, before - 2);
+			if (after == before) {
+				// Already at the floor: nothing changes, so don't print "level 1 -> 1".
+				player.displayClientMessage(Component.literal("Your Pure aspect is already at its lowest level; death takes nothing from it.")
+						.withStyle(ChatFormatting.GRAY), false);
+				return;
+			}
 			a.setPureLevel(after);
 			player.displayClientMessage(Component.literal("Death weakens your Pure aspect: level " + before + " -> " + after + ".")
 					.withStyle(ChatFormatting.DARK_RED), false);

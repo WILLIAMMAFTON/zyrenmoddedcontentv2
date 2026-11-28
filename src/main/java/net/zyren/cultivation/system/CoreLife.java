@@ -113,7 +113,9 @@ public final class CoreLife {
 		Float before = HEALTH_BEFORE.remove(p.getUUID());
 		if (before == null || !active(p) || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY))
 			return;
-		float lost = before - p.getHealth();
+		// Health is pinned at max, so the health drop caps at max health (20): a 60-damage hit would only
+		// cost 20 damage worth of Qi. Use the real post-reduction damage (after armor/absorption) instead.
+		float lost = Math.max(before - p.getHealth(), event.getNewDamage());
 		if (lost <= 0)
 			return;
 		QiData q = QiData.of(p);
