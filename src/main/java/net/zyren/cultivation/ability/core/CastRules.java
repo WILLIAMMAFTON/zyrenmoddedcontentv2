@@ -111,6 +111,12 @@ public final class CastRules {
 		return !(REVEALABLE.contains(p.getUUID()) && Visibility.revealed(p));
 	}
 
+	/** Ends a revealable hide (Shadow concealment) only; an unrevealable one keeps running. */
+	public static void clearRevealable(ServerPlayer p) {
+		if (REVEALABLE.remove(p.getUUID()))
+			HIDDEN_UNTIL.remove(p.getUUID());
+	}
+
 	public static void clear(UUID id) {
 		HIDDEN_UNTIL.remove(id);
 		REVEALABLE.remove(id);

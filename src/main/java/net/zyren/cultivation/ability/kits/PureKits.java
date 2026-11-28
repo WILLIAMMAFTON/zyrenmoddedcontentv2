@@ -110,28 +110,10 @@ public final class PureKits {
 	}
 
 	/** "Next hit within N seconds" (the hit itself: PureKitEvents). */
-	static final class Charge extends KitParts.Cfg {
-		final KitHelp.NextHit hit;
-		private final Supplier<? extends Number> window;
-		private final String ready;
-
+	static final class Charge extends KitHelp.Charge {
 		Charge(AbilitySlot slot, String name, SubAspectType sub, Supplier<? extends Number> cost, Supplier<? extends Number> cd, Supplier<? extends Number> window,
 				String ready) {
-			super(P, slot, name, sub, cost, cd, false);
-			this.window = window;
-			this.ready = ready;
-			this.hit = new KitHelp.NextHit("pure_charge:" + name, P, () -> this);
-		}
-
-		@Override
-		public ActionResult checkUse(ServerPlayer p) {
-			return hit.ready(p) ? ActionResult.fail(name() + " is already ready.") : ActionResult.ok("");
-		}
-
-		@Override
-		public ActionResult perform(ServerPlayer p) {
-			hit.start(p, window.get().intValue() * 20);
-			return ActionResult.ok(name() + ": " + ready);
+			super(P, slot, name, sub, cost, cd, window, ready);
 		}
 	}
 

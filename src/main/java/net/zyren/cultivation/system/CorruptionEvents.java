@@ -96,7 +96,8 @@ public final class CorruptionEvents {
 			Corruption.add(p, CorruptionConfig.PAST_POINT_RATE.get() / 60.0);
 
 		double rate = 0; // highest applicable area rate only
-		if (inStructure(level, p.blockPosition(), true))
+		boolean ancientCity = inStructure(level, p.blockPosition(), true);
+		if (ancientCity)
 			rate = Math.max(rate, CorruptionConfig.RATE_ANCIENT_CITY.get());
 		if (inEnd && inStructure(level, p.blockPosition(), false))
 			rate = Math.max(rate, CorruptionConfig.RATE_END_CITY.get());
@@ -104,6 +105,8 @@ public final class CorruptionEvents {
 			rate = Math.max(rate, CorruptionConfig.RATE_SCULK.get());
 		if (inEnd && c.getEndTicks() >= CorruptionConfig.END_DELAY_TICKS.get())
 			rate = Math.max(rate, CorruptionConfig.RATE_END.get());
+		if (rate > 0)
+			rate *= Corruption.environmentMultiplier(p, inEnd || ancientCity);
 		if (rate > 0)
 			Corruption.gain(p, rate / 60.0 * Meditation.multiplier(p));
 	}

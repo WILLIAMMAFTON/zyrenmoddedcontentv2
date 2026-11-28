@@ -85,6 +85,32 @@ final class KitHelp {
 		}
 	}
 
+	/** Ability that arms a NextHit for its window (the hit itself is handled by the kit's events). */
+	static class Charge extends KitParts.Cfg {
+		final NextHit hit;
+		private final Supplier<? extends Number> window;
+		private final String ready;
+
+		Charge(AspectType a, AbilitySlot slot, String name, net.zyren.cultivation.data.SubAspectType sub, Supplier<? extends Number> cost, Supplier<? extends Number> cd,
+				Supplier<? extends Number> window, String ready) {
+			super(a, slot, name, sub, cost, cd, false);
+			this.window = window;
+			this.ready = ready;
+			this.hit = new NextHit(a.id().toLowerCase(java.util.Locale.ROOT) + "_charge:" + name, a, () -> this);
+		}
+
+		@Override
+		public net.zyren.cultivation.system.ActionResult checkUse(ServerPlayer p) {
+			return hit.ready(p) ? net.zyren.cultivation.system.ActionResult.fail(name() + " is already ready.") : net.zyren.cultivation.system.ActionResult.ok("");
+		}
+
+		@Override
+		public net.zyren.cultivation.system.ActionResult perform(ServerPlayer p) {
+			hit.start(p, window.get().intValue() * 20);
+			return net.zyren.cultivation.system.ActionResult.ok(name() + ": " + ready);
+		}
+	}
+
 	/** Every armed hit of the player: the empowered hit and all NextHit charges (Dark "Empty Handed"). */
 	static boolean clearArmed(ServerPlayer p) {
 		boolean any = AbilityState.of(p).consumeEmpowered(now(p)) != null;

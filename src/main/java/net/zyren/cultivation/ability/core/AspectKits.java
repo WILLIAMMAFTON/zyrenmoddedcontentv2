@@ -29,7 +29,7 @@ public final class AspectKits {
 		// Warrior is now the sub-aspect Physical -> Warrior (2026-10-27); its old kit is no longer registered.
 		// Physical DEFAULT kit (2026-11-06) replaces the old Physical kit (file kept: its Reinforce is reused).
 		register(net.zyren.cultivation.ability.kits.PhysicalDefaultKit.create());
-		register(DarkKit.create());
+		register(net.zyren.cultivation.ability.kits.DarkKits.create()); // replaces DarkKit (only its Reinforce is kept)
 		// Earth DEFAULT kit (2026-11-05) replaces the old Earth kit (file kept: Reinforce + helpers are reused).
 		register(net.zyren.cultivation.ability.kits.EarthDefaultKit.create());
 		// Electric DEFAULT kit (2026-10-29) replaces the old Lightning kit (file kept: Reinforce + strike helpers are reused).

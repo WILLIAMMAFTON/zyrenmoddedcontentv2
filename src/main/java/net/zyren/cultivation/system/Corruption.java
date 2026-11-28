@@ -65,6 +65,24 @@ public final class Corruption {
 			PROTECTED.add(rule);
 	}
 
+	/**
+	 * Multipliers on ENVIRONMENTAL corruption gain (area rates: End, End City, Ancient City, sculk).
+	 * Args: player, whether the area is the End or an Ancient / End City. Dark -> Resistance.
+	 */
+	private static final java.util.List<java.util.function.BiFunction<ServerPlayer, Boolean, Double>> ENV = new java.util.ArrayList<>();
+
+	public static void addEnvironmentModifier(java.util.function.BiFunction<ServerPlayer, Boolean, Double> m) {
+		if (!ENV.contains(m))
+			ENV.add(m);
+	}
+
+	public static double environmentMultiplier(ServerPlayer p, boolean endOrCity) {
+		double m = 1;
+		for (java.util.function.BiFunction<ServerPlayer, Boolean, Double> f : ENV)
+			m *= Math.max(0, f.apply(p, endOrCity));
+		return m;
+	}
+
 	private static boolean isProtected(ServerPlayer p) {
 		for (java.util.function.Predicate<ServerPlayer> r : PROTECTED)
 			if (r.test(p))
