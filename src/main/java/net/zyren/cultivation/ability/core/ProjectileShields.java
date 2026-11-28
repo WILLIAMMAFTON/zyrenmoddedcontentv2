@@ -82,6 +82,20 @@ public final class ProjectileShields {
 		public void end() {
 			broken = true;
 		}
+
+		/** Uses up to {@code amount} of the capacity (e.g. melee damage prevented); returns how much was used. Breaks at 0. */
+		public double consume(double amount) {
+			if (broken || amount <= 0)
+				return 0;
+			double used = Math.min(amount, capacity);
+			capacity -= used;
+			if (capacity <= 0) {
+				broken = true;
+				if (onBreak != null)
+					onBreak.run();
+			}
+			return used;
+		}
 	}
 
 	private static final List<Shield> SHIELDS = new ArrayList<>();

@@ -48,6 +48,9 @@ public final class SubAspectKits {
 		register(net.zyren.cultivation.ability.kits.DarkKits.voidKit());
 		register(net.zyren.cultivation.ability.kits.DarkKits.shadow());
 		register(net.zyren.cultivation.ability.kits.DarkKits.resistance());
+		register(net.zyren.cultivation.ability.kits.LightKits.shielding());
+		register(net.zyren.cultivation.ability.kits.LightKits.sun());
+		register(net.zyren.cultivation.ability.kits.LightKits.vitality());
 	}
 
 	private static void register(SubAspectKit kit) {

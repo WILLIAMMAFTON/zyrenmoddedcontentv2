@@ -34,15 +34,19 @@ public final class KitWorld {
 	// ================================================================== light
 
 	/** "Counts as daylight" areas (Light -> Sun pocket sun). */
-	static final List<Predicate<Entity>> DAYLIGHT_AREAS = new ArrayList<>();
+	static final List<java.util.function.BiPredicate<Level, Vec3>> DAYLIGHT_AREAS = new ArrayList<>();
 
 	static int light(Entity e) {
 		return e.level().getMaxLocalRawBrightness(e.blockPosition());
 	}
 
 	static boolean inDaylightArea(Entity e) {
-		for (Predicate<Entity> p : DAYLIGHT_AREAS)
-			if (p.test(e))
+		return inDaylightArea(e.level(), e.position());
+	}
+
+	static boolean inDaylightArea(Level level, Vec3 at) {
+		for (java.util.function.BiPredicate<Level, Vec3> p : DAYLIGHT_AREAS)
+			if (p.test(level, at))
 				return true;
 		return false;
 	}
@@ -52,8 +56,31 @@ public final class KitWorld {
 		return light(e) <= DarkConfig.DARK_LIGHT.get() && !inDaylightArea(e);
 	}
 
+	/** Bright: light >= the Light threshold, or daytime under open sky, or inside a daylight area. */
+	static boolean bright(Entity e) {
+		return brightAt(e.level(), e.blockPosition()) || inDaylightArea(e);
+	}
+
+	static boolean brightAt(Level level, BlockPos pos) {
+		return level.getMaxLocalRawBrightness(pos) >= net.zyren.cultivation.config.LightConfig.BRIGHT_LIGHT.get() || day(level) && level.canSeeSky(pos);
+	}
+
+	/** Daytime under open sky (or a daylight area): Light -> Sun passive. */
+	static boolean openSkyDay(Entity e) {
+		return day(e.level()) && e.level().canSeeSky(e.blockPosition().above()) || inDaylightArea(e);
+	}
+
+	/** Direct daylight: daytime + open sky + not raining (or a daylight area). */
+	static boolean directDaylight(Entity e) {
+		return directDaylightAt(e.level(), e.blockPosition().above()) || inDaylightArea(e);
+	}
+
+	static boolean directDaylightAt(Level level, BlockPos pos) {
+		return day(level) && level.canSeeSky(pos) && !level.isRaining();
+	}
+
 	static boolean darkAt(Level level, BlockPos pos) {
-		return level.getMaxLocalRawBrightness(pos) <= DarkConfig.DARK_LIGHT.get();
+		return level.getMaxLocalRawBrightness(pos) <= DarkConfig.DARK_LIGHT.get() && !inDaylightArea(level, Vec3.atBottomCenterOf(pos));
 	}
 
 	static boolean day(Level level) {

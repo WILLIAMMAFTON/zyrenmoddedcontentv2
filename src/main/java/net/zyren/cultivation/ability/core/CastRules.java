@@ -111,6 +111,11 @@ public final class CastRules {
 		return !(REVEALABLE.contains(p.getUUID()) && Visibility.revealed(p));
 	}
 
+	/** Hidden by something a Light reveal can't expose (Space dimentional shift, Warrior sidestep...). */
+	public static boolean hiddenUnrevealably(ServerPlayer p) {
+		return hiddenFromTargeting(p) && !REVEALABLE.contains(p.getUUID());
+	}
+
 	/** Ends a revealable hide (Shadow concealment) only; an unrevealable one keeps running. */
 	public static void clearRevealable(ServerPlayer p) {
 		if (REVEALABLE.remove(p.getUUID()))

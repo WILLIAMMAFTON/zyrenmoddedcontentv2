@@ -601,7 +601,7 @@ public final class DarkKitEvents {
 		return sum;
 	}
 
-	private static boolean ordinaryMelee(DamageSource src) {
+	static boolean ordinaryMelee(DamageSource src) {
 		return !QiEffects.isDealingQiDamage() && src.getEntity() instanceof LivingEntity && src.getDirectEntity() == src.getEntity()
 				&& (src.is(DamageTypes.PLAYER_ATTACK) || src.is(DamageTypes.MOB_ATTACK) || src.is(DamageTypes.MOB_ATTACK_NO_AGGRO));
 	}

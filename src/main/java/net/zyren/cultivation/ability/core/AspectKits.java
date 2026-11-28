@@ -35,7 +35,7 @@ public final class AspectKits {
 		// Electric DEFAULT kit (2026-10-29) replaces the old Lightning kit (file kept: Reinforce + strike helpers are reused).
 		register(net.zyren.cultivation.ability.kits.ElectricKit.create());
 		register(FireKit.create());
-		register(LightKit.create());
+		register(net.zyren.cultivation.ability.kits.LightKits.create()); // replaces LightKit (its Reinforce is kept, still the fallback)
 		register(net.zyren.cultivation.ability.kits.PureKits.create()); // replaces PureKit (only its Reinforce is kept)
 		// Protection DEFAULT kit (2026-11-06) replaces the old Protective kit (file kept: its Reinforce is reused).
 		register(net.zyren.cultivation.ability.kits.ProtectionKits.create());
