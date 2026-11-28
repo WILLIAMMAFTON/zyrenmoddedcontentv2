@@ -42,6 +42,9 @@ public final class SubAspectKits {
 		register(net.zyren.cultivation.ability.kits.SpaceKits.dimensional());
 		register(net.zyren.cultivation.ability.kits.SpaceKits.abyssal());
 		register(net.zyren.cultivation.ability.kits.SpaceKits.energy());
+		register(net.zyren.cultivation.ability.kits.PureKits.resistance());
+		register(net.zyren.cultivation.ability.kits.PureKits.enhancements());
+		register(net.zyren.cultivation.ability.kits.PureKits.devastation());
 	}
 
 	private static void register(SubAspectKit kit) {

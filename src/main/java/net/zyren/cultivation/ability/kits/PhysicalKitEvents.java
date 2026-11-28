@@ -788,7 +788,7 @@ public final class PhysicalKitEvents {
 		int detect = PhysicalConfig.IN_PB2_DETECT.get(), aspectR = PhysicalConfig.IN_PB2_ASPECT.get(), subR = PhysicalConfig.IN_PB2_SUB.get(),
 				fullR = PhysicalConfig.IN_PB2_FULL.get();
 		for (ServerPlayer o : p.serverLevel().players()) {
-			if (!Targeting.isValid(p, o))
+			if (!Targeting.isValid(p, o) || net.zyren.cultivation.ability.core.Visibility.hiddenFromSensing(o))
 				continue;
 			double d = o.distanceTo(p);
 			if (d > detect)

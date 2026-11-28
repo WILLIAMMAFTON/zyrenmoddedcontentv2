@@ -55,14 +55,14 @@ public final class QiEffects {
 	// ---- Effects on targets ----
 
 	public static boolean applyEffect(LivingEntity target, Holder<MobEffect> effect, int level, int ticks, boolean bypassReinforce) {
-		if (!canAffect(target, bypassReinforce))
+		if (!canAffect(target, bypassReinforce) || QiRules.blocksEffect(target, effect))
 			return false;
 		EffectHelper.apply(target, effect, level, ticks, true);
 		return true;
 	}
 
 	public static boolean knockback(LivingEntity target, Entity from, int level, boolean bypassReinforce) {
-		if (!canAffect(target, bypassReinforce))
+		if (!canAffect(target, bypassReinforce) || QiRules.blocksEffect(target, null))
 			return false;
 		EffectHelper.knockback(target, from, level);
 		return true;
@@ -117,6 +117,8 @@ public final class QiEffects {
 	 * removes its active states (buffs, armed hit).
 	 */
 	public static void nullify(ServerPlayer target, AspectType aspect, int durationTicks) {
+		if (QiRules.disruptionProtected(target, QiRules.currentSource()))
+			return; // e.g. Pure -> Resistance stable core
 		long now = target.serverLevel().getGameTime();
 		AbilityState.of(target).nullify(aspect, now + Math.max(0, durationTicks));
 		AspectCleanup.clearReinforceExtras(target, aspect); // what that aspect's Reinforce attached goes too
@@ -125,6 +127,8 @@ public final class QiEffects {
 
 	/** Nullifies every aspect at once (Qi fully sealed), with a single notification. */
 	public static void nullifyAll(ServerPlayer target, int durationTicks) {
+		if (QiRules.disruptionProtected(target, QiRules.currentSource()))
+			return;
 		long now = target.serverLevel().getGameTime();
 		AbilityState state = AbilityState.of(target);
 		for (AspectType a : AspectType.values()) {

@@ -33,6 +33,11 @@ public final class CastRules {
 		/** After a successful cast. */
 		default void used(ServerPlayer p, Ability a, long now) {
 		}
+
+		/** Qi taken off a paid cast's cost (0 = none). Only the largest discount of all rules applies (no stacking). */
+		default double discount(ServerPlayer p, Ability a, double cost) {
+			return 0;
+		}
 	}
 
 	private static final List<Rule> RULES = new ArrayList<>();
@@ -59,6 +64,13 @@ public final class CastRules {
 		return false;
 	}
 
+	static double discount(ServerPlayer p, Ability a, double cost) {
+		double best = 0;
+		for (Rule r : RULES)
+			best = Math.max(best, r.discount(p, a, cost));
+		return Math.min(best, cost);
+	}
+
 	static void used(ServerPlayer p, Ability a, long now) {
 		for (Rule r : RULES)
 			r.used(p, a, now);
@@ -67,10 +79,22 @@ public final class CastRules {
 	// ------------------------------------------------------------------ untargetable windows
 
 	private static final Map<UUID, Long> HIDDEN_UNTIL = new HashMap<>();
+	/** Hidden players a Light reveal can expose (Shadow concealment); others (Space dimentional shift) can't be. */
+	private static final java.util.Set<UUID> REVEALABLE = new java.util.HashSet<>();
 
 	/** The player can't be picked by player targeting (nearest / looked-at / "valid player") for this long. */
 	public static void hideFromTargeting(ServerPlayer p, int ticks) {
 		HIDDEN_UNTIL.put(p.getUUID(), p.serverLevel().getGameTime() + ticks);
+		REVEALABLE.remove(p.getUUID());
+	}
+
+	/** Like {@link #hideFromTargeting} but a Light reveal (Visibility.reveal) exposes the player. */
+	public static void hideRevealable(ServerPlayer p, int ticks) {
+		Long cur = HIDDEN_UNTIL.get(p.getUUID());
+		if (cur != null && !REVEALABLE.contains(p.getUUID()) && cur > p.serverLevel().getGameTime())
+			return; // an unrevealable hide (dimentional shift) is already running
+		HIDDEN_UNTIL.put(p.getUUID(), p.serverLevel().getGameTime() + ticks);
+		REVEALABLE.add(p.getUUID());
 	}
 
 	public static boolean hiddenFromTargeting(ServerPlayer p) {
@@ -81,16 +105,19 @@ public final class CastRules {
 			return false;
 		if (p.serverLevel().getGameTime() >= until) {
 			HIDDEN_UNTIL.remove(p.getUUID());
+			REVEALABLE.remove(p.getUUID());
 			return false;
 		}
-		return true;
+		return !(REVEALABLE.contains(p.getUUID()) && Visibility.revealed(p));
 	}
 
 	public static void clear(UUID id) {
 		HIDDEN_UNTIL.remove(id);
+		REVEALABLE.remove(id);
 	}
 
 	public static void resetAll() {
 		HIDDEN_UNTIL.clear();
+		REVEALABLE.clear();
 	}
 }

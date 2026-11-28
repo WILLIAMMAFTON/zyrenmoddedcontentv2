@@ -54,7 +54,9 @@ public final class PureEvents {
 	}
 
 	private static boolean level5Active(ServerPlayer p) {
-		return AspectData.of(p).getActive() == PureKit.P && AspectData.of(p).getPureLevel() >= 5 && AbilityState.of(p).passiveActive();
+		// Old Pure kit passive only (the current kit is PureKits; kept for its Reinforce + if the old kit is ever restored).
+		return AspectData.of(p).getActive() == PureKit.P && AspectData.of(p).getPureLevel() >= 5 && AbilityState.of(p).passiveActive()
+				&& net.zyren.cultivation.ability.core.KitResolver.passiveFor(p) instanceof PureKit.Passive;
 	}
 
 	@SubscribeEvent(priority = EventPriority.HIGH)

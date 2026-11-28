@@ -18,8 +18,8 @@ public final class UnlockSchedule {
 
 	/** Level needed for a slot of a normal / sub-aspect kit. Pure: 0 (Pure abilities set their own). */
 	public static int level(AspectType aspect, AbilitySlot slot) {
-		if (aspect == AspectType.PURE || slot == null)
-			return 0;
+		if (slot == null)
+			return 0; // Pure uses the standard schedule since the 2026-11-28 kit
 		return read(switch (slot) {
 			case ATTACK_1 -> UnlockConfig.ATTACK_1;
 			case HEAVY -> UnlockConfig.HEAVY;
@@ -34,7 +34,7 @@ public final class UnlockSchedule {
 
 	/** Level needed for an aspect's passive. Pure: 0 (unchanged). */
 	public static int passiveLevel(AspectType aspect) {
-		return aspect == AspectType.PURE ? 0 : read(UnlockConfig.PASSIVE);
+		return read(UnlockConfig.PASSIVE);
 	}
 
 	/** True if the player's level in this aspect unlocks its passive. */

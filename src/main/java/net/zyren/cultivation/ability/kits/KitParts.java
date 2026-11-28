@@ -157,9 +157,12 @@ public final class KitParts {
 		for (Timed t : Timed.ALL) {
 			if (!running(p, t))
 				continue;
-			t.half(p);
-			if (phase % 20 == 0)
-				t.second(p);
+			boolean sec = phase % 20 == 0;
+			net.zyren.cultivation.ability.core.QiRules.withSource(p, () -> {
+				t.half(p);
+				if (sec)
+					t.second(p);
+			});
 		}
 	}
 }

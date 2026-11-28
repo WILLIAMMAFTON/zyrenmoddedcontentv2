@@ -89,9 +89,7 @@ public final class ProtectionKitEvents {
 
 	/** Space -> Abyssal attacker, a "divine" damage type, /kill + the void, or the worthy-death payback. */
 	static boolean excluded(DamageSource src) {
-		if (payback || src.is(DIVINE) || src.is(DamageTypeTags.BYPASSES_INVULNERABILITY))
-			return true;
-		return src.getEntity() instanceof ServerPlayer a && KitResolver.formInUse(a) == SubAspectType.SPACE_ABYSSAL;
+		return payback || net.zyren.cultivation.ability.core.QiRules.absoluteBypass(src);
 	}
 
 	/** Victim -> game tick of their last excluded hit (invalid kill must not save from those). */
@@ -263,7 +261,7 @@ public final class ProtectionKitEvents {
 			victim.displayClientMessage(Component.literal("Error: Insufficient power. Superfluous systems offline").withStyle(ChatFormatting.RED), false);
 			return;
 		}
-		if (!(owner instanceof ServerPlayer a) || CastRules.hiddenFromTargeting(a)) // e.g. Space dimentional shift
+		if (!(owner instanceof ServerPlayer a) || net.zyren.cultivation.ability.core.Visibility.hiddenFromSensing(a)) // e.g. Space dimentional shift, Dark Shadow concealment
 			return;
 		AspectType asp = AspectData.of(a).getActive();
 		SubAspectType sub = KitResolver.formInUse(a);

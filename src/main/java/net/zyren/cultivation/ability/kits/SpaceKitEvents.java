@@ -511,9 +511,10 @@ public final class SpaceKitEvents {
 		List<SensedPlayersMessage.Entry> hud = new ArrayList<>();
 		for (ServerPlayer o : SpaceKits.unalliedWithin(p, c, SpaceConfig.DM_AB2_DRAIN_RADIUS.get())) {
 			QiData q = QiData.of(o);
-			if (q.getCoreLevel() >= 1)
+			if (q.getCoreLevel() >= 1 && !net.zyren.cultivation.ability.core.QiRules.drainProtected(o, p))
 				q.setCoreAmount(Math.max(0, q.getCoreAmount() - SpaceConfig.DM_AB2_DRAIN.get()));
-			hud.add(new SensedPlayersMessage.Entry(o.getGameProfile().getName(), cut(describe(o)), o.getX(), o.getZ()));
+			if (!net.zyren.cultivation.ability.core.Visibility.hiddenFromSensing(o))
+				hud.add(new SensedPlayersMessage.Entry(o.getGameProfile().getName(), cut(describe(o)), o.getX(), o.getZ()));
 		}
 		SensedPlayersMessage.send(p, hud);
 		r.level().sendParticles(ParticleTypes.PORTAL, c.x, c.y + 1, c.z, 60, inner, 1, inner, 0.5);
@@ -536,7 +537,7 @@ public final class SpaceKitEvents {
 			return;
 		}
 		QiData q = QiData.of(t);
-		double take = Math.min(SpaceConfig.AB_A2_DRAIN.get(), q.getCoreAmount());
+		double take = net.zyren.cultivation.ability.core.QiRules.drainProtected(t, p) ? 0 : Math.min(SpaceConfig.AB_A2_DRAIN.get(), q.getCoreAmount());
 		if (take <= 0) {
 			endAbility(p, SpaceKits.SLOW_DEATH);
 			return;
@@ -560,13 +561,14 @@ public final class SpaceKitEvents {
 			QiEffects.applyEffect(o, MobEffects.GLOWING, 1, 40, false);
 			AspectType a = AspectData.of(o).getActive();
 			SubAspectType sub = KitResolver.formInUse(o);
-			hud.add(new SensedPlayersMessage.Entry(o.getGameProfile().getName(), a == null ? "no aspect" : a.displayName() + (sub != null ? " → " + sub.displayName() : ""),
-					o.getX(), o.getZ()));
+			if (!net.zyren.cultivation.ability.core.Visibility.hiddenFromSensing(o))
+				hud.add(new SensedPlayersMessage.Entry(o.getGameProfile().getName(), a == null ? "no aspect" : a.displayName() + (sub != null ? " → " + sub.displayName() : ""),
+						o.getX(), o.getZ()));
 			if (Targeting.isAllied(p, o))
 				continue;
 			if (o.distanceTo(p) <= slow)
 				QiEffects.applyEffect(o, MobEffects.MOVEMENT_SLOWDOWN, SpaceConfig.AB_AB1_SLOW_LEVEL.get(), 30, false);
-			if (o.distanceTo(p) <= drainR) {
+			if (o.distanceTo(p) <= drainR && !net.zyren.cultivation.ability.core.QiRules.drainProtected(o, p)) {
 				QiData q = QiData.of(o);
 				double take = Math.min(SpaceConfig.AB_AB1_DRAIN.get(), q.getCoreAmount());
 				if (take > 0) {
@@ -609,7 +611,7 @@ public final class SpaceKitEvents {
 				QiEffects.dealDamageBypassingReinforce(p, o, SpaceConfig.AB_AB2_DAMAGE.get().floatValue());
 				if (tainted(o))
 					QiData.of(o).setCoreState(CoreState.PURE); // the reset cleanses too (no Corrupted-core crater)
-				if (CoreBreak.breakCore(o, "ERR"))
+				if (!net.zyren.cultivation.ability.core.QiRules.disruptionProtected(o, p) && CoreBreak.breakCore(o, "ERR"))
 					reset++;
 				continue;
 			}
@@ -644,7 +646,7 @@ public final class SpaceKitEvents {
 			List<SensedPlayersMessage.Entry> list = new ArrayList<>();
 			if (on)
 				for (ServerPlayer o : p.serverLevel().players())
-					if (Targeting.isValid(p, o) && o.distanceTo(p) <= SpaceConfig.EN_SENSE_RADIUS.get())
+					if (Targeting.isValid(p, o) && o.distanceTo(p) <= SpaceConfig.EN_SENSE_RADIUS.get() && !net.zyren.cultivation.ability.core.Visibility.hiddenFromSensing(o))
 						list.add(new SensedPlayersMessage.Entry(o.getGameProfile().getName(), "nearby", o.getX(), o.getZ()));
 			if (on || SENSING.contains(p.getUUID())) {
 				if (!(AspectData.of(p).getActive() == S && (running(p, SpaceKits.RIFT) || running(p, SpaceKits.SUCTION)))) {

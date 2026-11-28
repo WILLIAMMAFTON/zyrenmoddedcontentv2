@@ -42,6 +42,7 @@ public final class CultivationSetup {
 		ModLoadingContext.get().getActiveContainer().registerConfig(ModConfig.Type.SERVER, net.zyren.cultivation.config.PhysicalConfig.SPEC, "zyrenmoddedcontent_v2-physical-server.toml");
 		ModLoadingContext.get().getActiveContainer().registerConfig(ModConfig.Type.SERVER, net.zyren.cultivation.config.ProtectionConfig.SPEC, "zyrenmoddedcontent_v2-protection-server.toml");
 		ModLoadingContext.get().getActiveContainer().registerConfig(ModConfig.Type.SERVER, net.zyren.cultivation.config.SpaceConfig.SPEC, "zyrenmoddedcontent_v2-space-server.toml");
+		ModLoadingContext.get().getActiveContainer().registerConfig(ModConfig.Type.SERVER, net.zyren.cultivation.config.PureConfig.SPEC, "zyrenmoddedcontent_v2-pure-server.toml");
 		// COMMON config: loaded at game start (loot tables are built before server configs load).
 		ModLoadingContext.get().getActiveContainer().registerConfig(ModConfig.Type.COMMON, net.zyren.cultivation.config.LootConfig.SPEC, "zyrenmoddedcontent_v2-loot-common.toml");
 		AspectKits.bootstrap();

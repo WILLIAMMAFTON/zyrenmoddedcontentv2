@@ -140,6 +140,11 @@ public final class AbilityState {
 		return mask;
 	}
 
+	/** Copy of the running sustained abilities. */
+	public List<Ability> runningSustained() {
+		return new ArrayList<>(sustained.keySet());
+	}
+
 	Map<Ability, Long> sustainedMap() {
 		return sustained;
 	}

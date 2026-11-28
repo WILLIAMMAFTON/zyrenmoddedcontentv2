@@ -26,9 +26,33 @@ public final class AbilityService {
 	/** The ability whose perform() is running right now (server thread), else null. Lets buffs remember their origin. */
 	private static Ability performing;
 
+	/** The player whose ability is being performed right now (Qi source for QiRules), else null. */
+	private static ServerPlayer performer;
+	/** True while the ability being performed was paid for with Qi (not a free cast). */
+	private static boolean performingPaid;
+	/** Per player: number of paid casts so far (identifies "one cast" for once-per-cast rules). */
+	private static final java.util.Map<java.util.UUID, Integer> CAST_COUNT = new java.util.HashMap<>();
+
+	public static boolean performingPaid() {
+		return performing != null && performingPaid;
+	}
+
+	/** Changes with every paid cast of this player. */
+	public static int castId(Player p) {
+		return CAST_COUNT.getOrDefault(p.getUUID(), 0);
+	}
+
+	public static void resetCasts() {
+		CAST_COUNT.clear();
+	}
+
 	/** Public so incoming-damage handlers can tell which ability is hitting them (Electric automatic defense). */
 	public static Ability performing() {
 		return performing;
+	}
+
+	public static ServerPlayer performer() {
+		return performer;
 	}
 
 	/** The ability in this slot of the player's ACTIVE aspect (sub-aspect form included), or null. */
@@ -101,6 +125,8 @@ public final class AbilityService {
 		if (base < 0)
 			return ActionResult.fail(ability.name() + " is not finalized (cost).");
 		double cost = free ? 0 : QiCosts.effective(player, base);
+		if (!free && cost > 0)
+			cost -= CastRules.discount(player, ability, cost); // e.g. Pure Enhancements qi tuning / limiters
 		if (ability.costCappedAtCurrentQi())
 			cost = Math.min(cost, QiData.of(player).getCoreAmount());
 		if (!free && !QiCoreStorage.trySpendQi(player, cost)) {
@@ -133,11 +159,19 @@ public final class AbilityService {
 		}
 		ActionResult result;
 		Ability outer = performing; // an ability may cast another player's ability (nested)
+		boolean outerPaid = performingPaid;
+		ServerPlayer outerPerformer = performer;
 		performing = ability;
+		performer = player;
+		performingPaid = !free && cost > 0;
+		if (performingPaid)
+			CAST_COUNT.merge(player.getUUID(), 1, Integer::sum);
 		try {
 			result = ability.perform(player);
 		} finally {
 			performing = outer;
+			performingPaid = outerPaid;
+			performer = outerPerformer;
 		}
 		CastRules.used(player, ability, now);
 		net.zyren.cultivation.system.CultivationAdvancements.onAbilityUsed(player, ability.aspect());

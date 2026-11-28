@@ -36,7 +36,7 @@ public final class AspectKits {
 		register(net.zyren.cultivation.ability.kits.ElectricKit.create());
 		register(FireKit.create());
 		register(LightKit.create());
-		register(PureKit.create());
+		register(net.zyren.cultivation.ability.kits.PureKits.create()); // replaces PureKit (only its Reinforce is kept)
 		// Protection DEFAULT kit (2026-11-06) replaces the old Protective kit (file kept: its Reinforce is reused).
 		register(net.zyren.cultivation.ability.kits.ProtectionKits.create());
 		// Space DEFAULT kit (2026-11-14): its first kit; Space is now offered at breakthrough.

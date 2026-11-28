@@ -54,6 +54,9 @@ public final class ServerStateReset {
 		net.zyren.cultivation.ability.kits.ProtectionKitEvents.resetAll();
 		net.zyren.cultivation.ability.kits.SpaceKitEvents.resetAll();
 		net.zyren.cultivation.ability.core.CastRules.resetAll();
+		net.zyren.cultivation.ability.kits.PureKitEvents.resetAll();
+		net.zyren.cultivation.ability.core.Visibility.resetAll();
+		net.zyren.cultivation.ability.core.AbilityService.resetCasts();
 		PhysicalEvents.resetAll();
 		LightEvents.resetAll();
 		CorruptionEvents.resetAll();

@@ -75,11 +75,9 @@ public final class SubAspectConfig {
 			for (int t = 0; t < TIERS; t++) {
 				String def = t < defaults.size() ? defaults.get(t).id() : "";
 				idValues[t] = b.define("tier_" + (t + 1), def, o -> o instanceof String);
-				int defLevel = aspect == AspectType.PURE ? -1 : DEFAULT_LEVELS[t];
+				int defLevel = DEFAULT_LEVELS[t]; // Pure uses the same tiers since the 2026-11-28 kit
 				levelValues[t] = b
-						.comment(aspect == AspectType.PURE
-								? "PLACEHOLDER: Pure level that unlocks tier " + (t + 1) + " (Pure gets its own values, not decided). -1 = locked."
-								: "Aspect level that unlocks tier " + (t + 1) + (t == 2 ? " (PLACEHOLDER: design says levels 7-8)" : "") + ". -1 = locked.")
+						.comment("Aspect level that unlocks tier " + (t + 1) + (t == 2 ? " (PLACEHOLDER: design says levels 7-8)" : "") + ". -1 = locked.")
 						.defineInRange("tier_" + (t + 1) + "_level", defLevel, -1, Integer.MAX_VALUE);
 			}
 			TIER_IDS.put(aspect, idValues);
